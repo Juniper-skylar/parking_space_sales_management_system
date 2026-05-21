@@ -3,15 +3,20 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 
-// ===================== REGISTER =====================
 const registerUser = async (req, res) => {
     try {
-        const { username, password } = req.body;
 
-        // check if user exists
-        const userExists = await User.findOne({ username });
+        const { username, password, phoneNumber } = req.body;
+
+        // check if user exists (username OR phone)
+        const userExists = await User.findOne({
+            $or: [{ username }, { phoneNumber }]
+        });
+
         if (userExists) {
-            return res.status(400).json({ message: "User already exists" });
+            return res.status(400).json({
+                message: "Username or phone number already exists"
+            });
         }
 
         // hash password
@@ -21,14 +26,16 @@ const registerUser = async (req, res) => {
         // create user
         const user = await User.create({
             username,
-            password: hashedPassword
+            password: hashedPassword,
+            phoneNumber
         });
 
         res.status(201).json({
             message: "User registered successfully",
             user: {
                 id: user._id,
-                username: user.username
+                username: user.username,
+                phoneNumber: user.phoneNumber
             }
         });
 
@@ -36,7 +43,6 @@ const registerUser = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
-
 
 // ===================== LOGIN =====================
 const loginUser = async (req, res) => {
@@ -76,7 +82,61 @@ const loginUser = async (req, res) => {
     }
 };
 
+
+// ===================== FORGOT PASSWORD - VERIFY USER =====================
+const verifyUser = async (req, res) => {
+    try {
+        const { username, phoneNumber } = req.body;
+
+        const user = await User.findOne({
+            username,
+            phoneNumber
+        });
+
+        if (!user) {
+            return res.status(400).json({
+                message: "Invalid username or phone number"
+            });
+        }
+
+        res.json({
+            message: "User verified successfully",
+            userId: user._id
+        });
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+
+// ===================== RESET PASSWORD =====================
+const resetPassword = async (req, res) => {
+    try {
+        const { userId, newPassword } = req.body;
+
+        // hash new password
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+        await User.findByIdAndUpdate(userId, {
+            password: hashedPassword
+        });
+
+        res.json({
+            message: "Password reset successful"
+        });
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+
+// ===================== EXPORTS =====================
 module.exports = {
     registerUser,
-    loginUser
+    loginUser,
+    verifyUser,
+    resetPassword
 };

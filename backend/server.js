@@ -24,7 +24,9 @@ const authRoutes = require('./routes/authRoutes');
 const carRoutes = require('./routes/carRoutes');
 const parkingSlotRoutes = require('./routes/parkingSlotRoutes');
 const parkingRecordRoutes = require('./routes/parkingRecordRoutes');
-const paymentRoutes = require('./routes/paymentRoutes')
+const paymentRoutes = require('./routes/paymentRoutes');
+const reportRoutes = require("./routes/reportRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 
 //use routes
 app.use('/api/auth', authRoutes);
@@ -32,6 +34,8 @@ app.use('/api/car', carRoutes);
 app.use('/api/slot', parkingSlotRoutes);
 app.use('/api/record', parkingRecordRoutes);
 app.use('/api/payment', paymentRoutes);
+app.use("/api/reports", reportRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 // Server
 app.listen(PORT, () => {

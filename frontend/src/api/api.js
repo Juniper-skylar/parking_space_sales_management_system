@@ -164,3 +164,57 @@ export const getPendingPayments = async () => {
         throw error.response?.data || error.message;
     }
 };
+// ================= REPORTS =================
+
+// DAILY REPORT
+export const getDailyReport = async (date = "") => {
+
+    try {
+
+        let url = "/reports/daily";
+
+        if (date) {
+            url += `?date=${date}`;
+        }
+
+        const res = await Api.get(url);
+
+        return res.data;
+
+    } catch (error) {
+
+        throw error.response?.data || error.message;
+    }
+};
+
+
+// ALL REPORTS
+export const getAllReports = async () => {
+
+    try {
+
+        const res = await Api.get("/reports/all");
+
+        return res.data;
+
+    } catch (error) {
+
+        throw error.response?.data || error.message;
+    }
+};
+
+
+// SLOT USAGE REPORT
+export const getSlotUsageReport = async () => {
+
+    try {
+
+        const res = await Api.get("/reports/slots");
+
+        return res.data;
+
+    } catch (error) {
+
+        throw error.response?.data || error.message;
+    }
+};
